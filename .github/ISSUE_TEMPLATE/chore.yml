@@ -1,0 +1,23 @@
+name: Chore / Docs / Refactor
+description: Maintenance, documentation, testing, or refactoring work
+title: "chore: "
+labels: ["chore"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What maintenance, refactor, or documentation work is needed?
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      description: Concrete verifiable checklist before moving to QA.
+      value: |
+        - [ ] Change completed cleanly within scope
+        - [ ] `npm run check` passes locally and in CI
+        - [ ] PR opened with `Closes #<issue>` and issue moved to `QA` for human review
+    validations:
+      required: true
