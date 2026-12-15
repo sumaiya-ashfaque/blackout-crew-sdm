@@ -157,3 +157,4 @@ An issue reaches **`Done`** only after a **human** inspects the PR, moves the is
 - **Agent evals (`evals/`):**
   - Evals are **not** part of `npm run test`; they live in `evals/<task-name>/` (`task.md` + `check.mjs`) and run via `npm run evals`.
   - Every eval's `check.mjs` must fail on an unsolved baseline and exit `0` only when the task's specification is genuinely satisfied.
+  - **Isolated evaluation mode:** When solving an `evals/<task-name>/task.md` benchmark inside an isolated temporary worktree (`.eval-tmp/`), operate locally without creating GitHub issues, branches, or PRs; editing the files specified by `task.md` is explicitly permitted inside that temporary worktree.

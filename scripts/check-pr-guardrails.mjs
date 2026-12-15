@@ -10,7 +10,7 @@ export const PROTECTED_HARNESS_PATTERNS = [
   /^\.github\/workflows\/(ci|security|guardrails|qa-gate)\.ya?ml$/i,
   /^\.githooks\//i,
   /^\.claude\/settings\.json$/i,
-  /^scripts\/(check-commit-msg|check-pre-commit|check-pre-push|check-pr-guardrails|check-qa-gate|claude-guard)\.mjs$/i,
+  /^scripts\/(check-.+|claude-guard)\.mjs$/i,
 ];
 
 /**

@@ -3,9 +3,10 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PROTECTED_EDIT_PATHS = [
-  /^\.?\/?\.github\/workflows\/security\.ya?ml$/i,
+  /^\.?\/?\.github\/workflows\/(ci|security|guardrails)\.ya?ml$/i,
   /^\.?\/?\.githooks\//i,
   /^\.?\/?\.claude\/settings\.json$/i,
+  /^\.?\/?scripts\/(check-.+|claude-guard)\.mjs$/i,
 ];
 
 const BLOCKED_BASH_PATTERNS = [
