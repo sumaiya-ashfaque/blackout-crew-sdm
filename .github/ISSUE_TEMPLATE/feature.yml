@@ -1,0 +1,32 @@
+name: Feature
+description: Propose a focused feature or game mechanic for Blackout Crew
+title: "feat: "
+labels: ["feat"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What player or developer outcome does this feature deliver?
+      placeholder: Describe the single, reviewable slice of functionality.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & technical notes
+      description: Affected modules (`shared/`, `server/`, `client/`, etc.) and constraints.
+    validations:
+      required: false
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      description: Concrete verifiable checklist before the issue can move to QA.
+      value: |
+        - [ ] Implementation matches the goal and respects `CLAUDE.md` architecture invariants
+        - [ ] Automated tests added/updated in Vitest covering happy paths and edge cases
+        - [ ] `npm run check` passes cleanly locally and in CI
+        - [ ] PR opened with `Closes #<issue>` and issue moved to `QA` for human review
+    validations:
+      required: true

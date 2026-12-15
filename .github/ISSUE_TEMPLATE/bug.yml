@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a defect, desync, crash, or rule violation
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem & reproduction steps
+      description: How to reproduce the bug and what happens instead of the expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      description: Concrete verifiable checklist before moving to QA.
+      value: |
+        - [ ] Regression test added that fails before the fix and passes after
+        - [ ] Root cause fixed without bypassing existing tests or guardrails
+        - [ ] `npm run check` passes cleanly locally and in CI
+        - [ ] PR opened with `Closes #<issue>` and issue moved to `QA` for human review
+    validations:
+      required: true

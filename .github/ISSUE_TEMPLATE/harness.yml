@@ -1,0 +1,40 @@
+name: Engineering harness
+description: Propose an improvement to CI, security scanning, guardrails, agent skills, hooks, or evaluations
+title: "chore(harness): "
+labels: ["harness"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Agent instructions (CLAUDE.md / AGENTS.md)
+        - Quality checks & CI
+        - Branch protection & governance
+        - Issue & PR templates
+        - Agent skills & hooks
+        - Git & PR guardrails
+        - Agent evaluation suite (evals/)
+        - Security scanning
+        - Harness report (HARNESS.md)
+    validations:
+      required: true
+  - type: textarea
+    id: mistake
+    attributes:
+      label: Failure mode prevented or goal
+      description: What engineering or agent mistake does this change prevent or detect?
+    validations:
+      required: true
+  - type: textarea
+    id: done_when
+    attributes:
+      label: Done when
+      description: Concrete verifiable checklist before moving to QA.
+      value: |
+        - [ ] Change implemented and verified with automated tests or evals
+        - [ ] `CLAUDE.md` and `HARNESS.md` updated if workflow or rules changed
+        - [ ] `npm run check` passes cleanly locally and in CI
+        - [ ] PR opened with `Closes #<issue>` and issue moved to `QA` for human review
+    validations:
+      required: true
