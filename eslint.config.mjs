@@ -4,7 +4,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/**", "dist/**", "build/**", "coverage/**", ".eval-tmp/**"],
+    ignores: [
+      "node_modules/**",
+      "dist/**",
+      "**/dist/**",
+      "build/**",
+      "**/build/**",
+      "coverage/**",
+      ".eval-tmp/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

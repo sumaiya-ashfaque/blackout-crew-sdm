@@ -22,5 +22,5 @@
     "server/**/*.ts",
     "client/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist", "coverage", ".eval-tmp"]
+  "exclude": ["node_modules", "dist", "**/dist", "coverage", ".eval-tmp"]
 }
