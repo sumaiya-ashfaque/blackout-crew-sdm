@@ -4,18 +4,22 @@
   "private": true,
   "description": "Blackout Crew — 2-4 player real-time cooperative power-grid survival browser game with an AI harness engineering workflow.",
   "type": "module",
+  "workspaces": [
+    "shared"
+  ],
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build",
     "evals": "node scripts/run-evals.mjs",
     "setup:hooks": "git config core.hooksPath .githooks",
     "prepare": "node scripts/setup-hooks.mjs"
