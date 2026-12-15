@@ -4,3 +4,5 @@ export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 4;
 export const TICK_RATE_HZ = 20;
 export const FIXED_DT_SEC = 1 / TICK_RATE_HZ;
+
+export * from "./types.js";
