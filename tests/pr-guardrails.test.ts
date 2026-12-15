@@ -36,7 +36,12 @@ describe("PR guardrails validation", () => {
   it("identifies protected harness paths accurately", () => {
     expect(findProtectedFileChanges(["README.md", "shared/src/rules.ts"])).toEqual([]);
     expect(
-      findProtectedFileChanges([".githooks/commit-msg", ".claude/settings.json", "README.md"]),
-    ).toEqual([".githooks/commit-msg", ".claude/settings.json"]);
+      findProtectedFileChanges([
+        ".githooks/commit-msg",
+        ".claude/settings.json",
+        "scripts/check-pr-alignment.mjs",
+        "README.md",
+      ]),
+    ).toEqual([".githooks/commit-msg", ".claude/settings.json", "scripts/check-pr-alignment.mjs"]);
   });
 });

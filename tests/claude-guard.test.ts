@@ -48,6 +48,27 @@ describe("Claude PreToolUse agent guard", () => {
     ).toBe(false);
 
     expect(
+      evaluateToolUse({
+        tool_name: "Edit",
+        tool_input: { file_path: ".github/workflows/ci.yml" },
+      }).allow,
+    ).toBe(false);
+
+    expect(
+      evaluateToolUse({
+        tool_name: "Write",
+        tool_input: { file_path: "scripts/check-pr-guardrails.mjs" },
+      }).allow,
+    ).toBe(false);
+
+    expect(
+      evaluateToolUse({
+        tool_name: "Edit",
+        tool_input: { file_path: "scripts/claude-guard.mjs" },
+      }).allow,
+    ).toBe(false);
+
+    expect(
       evaluateToolUse(
         {
           tool_name: "Edit",
