@@ -34,4 +34,12 @@ export default tseslint.config(
       "no-console": "off",
     },
   },
+  {
+    files: ["client/**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
 );

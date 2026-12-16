@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --bg-deep: #070b14;
+  --bg-panel: #0f172a;
+  --bg-card: #162138;
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent-amber: #f59e0b;
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #10b981;
+  --accent-rose: #f43f5e;
+  --accent-violet: #a855f7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top, #111c33 0%, var(--bg-deep) 68%);
+  color: var(--text-primary);
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  overflow: hidden;
+}
+
+.boot-shell {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.boot-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 32px 40px;
+  max-width: 520px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.boot-card h1 {
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+  color: var(--accent-amber);
+}
+
+.boot-card p {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
