@@ -5,7 +5,8 @@
   "description": "Blackout Crew — 2-4 player real-time cooperative power-grid survival browser game with an AI harness engineering workflow.",
   "type": "module",
   "workspaces": [
-    "shared"
+    "shared",
+    "server"
   ],
   "engines": {
     "node": ">=20.0.0"

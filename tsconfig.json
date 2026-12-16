@@ -12,7 +12,9 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false
   },
   "include": [
     "scripts/**/*.ts",
