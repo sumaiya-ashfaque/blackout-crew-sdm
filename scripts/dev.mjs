@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -7,26 +7,25 @@ const hasServer = existsSync(resolve(root, "server", "package.json"));
 const hasClient = existsSync(resolve(root, "client", "package.json"));
 
 if (!hasServer && !hasClient) {
-  console.log(
-    "Blackout Crew harness is ready. Game packages (server/, client/) have not been scaffolded yet.",
-  );
-  console.log("Run `npm run check` to verify the harness, or pick an issue to start building.");
+  console.log("Blackout Crew workspaces (server/, client/) are not scaffolded yet.");
   process.exit(0);
 }
 
+function spawnNpm(args) {
+  if (process.platform === "win32") {
+    return spawn("cmd.exe", ["/c", "npm", ...args], { stdio: "inherit" });
+  }
+  return spawn("npm", args, { stdio: "inherit" });
+}
+
 const children = [];
-const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
 
 if (hasServer) {
-  children.push(
-    spawn(npmCmd, ["--prefix", "server", "run", "dev"], { stdio: "inherit", shell: false }),
-  );
+  children.push(spawnNpm(["--workspace=@blackout-crew/server", "run", "dev"]));
 }
 
 if (hasClient) {
-  children.push(
-    spawn(npmCmd, ["--prefix", "client", "run", "dev"], { stdio: "inherit", shell: false }),
-  );
+  children.push(spawnNpm(["--workspace=@blackout-crew/client", "run", "dev"]));
 }
 
 const shutdown = () => {
