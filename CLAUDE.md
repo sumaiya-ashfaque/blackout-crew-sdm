@@ -12,11 +12,14 @@ Follow every rule here strictly. Do not invent ad-hoc workflows or bypass checks
 ├── AGENTS.md                        # Entry point for non-Claude agents pointing to CLAUDE.md
 ├── HARNESS.md                       # Harness architecture report, eval results, and real CI/PR catches
 ├── README.md                        # Game overview, How to play, controls, bots, and live link
-├── package.json                     # Root workspace scripts: dev, test, check, lint, typecheck, evals
+├── package.json                     # Root workspace scripts: dev, build, test, check, lint, typecheck, evals
 ├── tsconfig.json                    # Strict TypeScript configuration
-├── eslint.config.mjs                # ESLint 9 flat configuration
+├── eslint.config.mjs                # ESLint 10 flat configuration
 ├── vitest.config.ts                 # Vitest unit test runner configuration
 ├── .prettierrc.json                 # Prettier formatting rules
+├── Dockerfile                       # Multi-stage production container (client + server single service)
+├── render.yaml                      # Render single-service deployment blueprint with /health check
+├── fly.toml                         # Fly.io single-service deployment configuration
 ├── .claude/
 │   ├── settings.json                # Claude Code agent hooks (PreToolUse guardrails)
 │   └── skills/
@@ -36,7 +39,7 @@ Follow every rule here strictly. Do not invent ad-hoc workflows or bypass checks
 │       ├── security.yml             # Runs npm audit, gitleaks secret scan, and CodeQL on every PR
 │       └── guardrails.yml           # Validates branch name, commit format, Closes #N, protected files, QA gate
 ├── scripts/
-│   ├── dev.mjs                      # Unified dev launcher for server + client
+│   ├── dev.mjs                      # Unified cross-platform dev launcher for server + client
 │   ├── setup-hooks.mjs              # Activates `.githooks/` on `npm install`
 │   ├── check-commit-msg.mjs         # Commit message validator (Conventional Commits + Refs #N)
 │   ├── check-pre-commit.mjs         # Pre-commit guardrail (no direct commits to main)
@@ -44,38 +47,53 @@ Follow every rule here strictly. Do not invent ad-hoc workflows or bypass checks
 │   ├── check-pr-guardrails.mjs      # CI validator for PR branch, commits, Closes #N, protected files
 │   ├── check-qa-gate.mjs            # CI validator enforcing the human QA -> Accepted gate
 │   ├── claude-guard.mjs             # Agent PreToolUse hook blocking unsafe actions
-│   └── run-evals.mjs                # Runs all `evals/*/check.mjs` scripts and summarizes results
+│   ├── run-evals.mjs                # Runs all `evals/*/check.mjs` scripts and summarizes results
+│   └── verify-prod.mjs              # Production dist smoke test for GET /, GET /health, and /api/rooms
 ├── evals/                           # Agent evaluation tasks (each has `task.md` + `check.mjs`)
 ├── tests/                           # Harness and cross-cutting automated Vitest suites
-├── shared/                          # (Game phase) Pure deterministic rules, state types, constants
-├── server/                          # (Game phase) Authoritative Colyseus server, `/health`, `bots/`
-└── client/                          # (Game phase) Vite + Canvas browser UI, lighting, lobby, reconnect
+├── shared/                          # `@blackout-crew/shared` — pure deterministic simulation rules & types
+│   └── src/                         # map, roles, movement, fuses, substations, breakers, lighting, shadows, battery, pings, director, simulation
+├── server/                          # `@blackout-crew/server` — authoritative Colyseus + Express server
+│   └── src/
+│       ├── app.ts / index.ts        # Express static serving, GET /health, /api/rooms/:code, Colyseus mount
+│       ├── rooms/BlackoutRoom.ts    # Authoritative 20Hz loop, handlePlayerInput, lobby, reconnect, rematch
+│       ├── schema/                  # Colyseus synchronized BlackoutRoomState schemas
+│       └── bots/                    # Bot seats, A* steering, Floodlight/Electrician/Relay policies, BotController
+└── client/                          # `@blackout-crew/client` — Vite + HTML5 Canvas browser client
+    └── src/
+        ├── net/                     # Colyseus SDK client, ?room=CODE invite links, sessionStorage reconnect
+        ├── input/                   # WASD/Arrows, mouse aim, E/Space interact, Q/right-click pings
+        ├── render/                  # Camera, entity interpolation, district map, dynamic 2D lighting, shadows, substations, dual-breakers, indicators
+        ├── ui/                      # Lobby, HUD, role-aware objective hints, controls guide, endgame debrief
+        └── audio/                   # Procedural Web Audio SFX synthesizer with mute toggle
 ```
 
-### Architecture invariants (for game implementation)
+### Architecture invariants
 
-- **Server-authoritative state:** `server/` owns all authoritative game state. Clients in `client/` send input intents only.
-- **Pure rules in `shared/`:** Scoring, substation wiring, flashlight battery/cone, shadow AI, dual-breaker synchronization, and win/lose checks live in pure TypeScript modules inside `shared/` with zero DOM or network dependencies.
-- **Bots obey human rules:** Bot controllers live under `server/src/bots/` and submit the exact same input messages through the same server command handler as human players. Bots must never mutate room state directly.
-- **Health endpoint:** The server exposes `GET /health` returning HTTP `200` with JSON status.
+- **Server-authoritative state:** `server/` owns all authoritative game state (`BlackoutRoom`). Clients in `client/` send sanitized `PlayerInput` intents only.
+- **Pure rules in `shared/`:** Map collision, fuse logistics, substation wiring, dual-breaker synchronization, directional light cone line-of-sight, shadow stalking/freezing, city backup battery, storm surges, team pings, and victory/defeat evaluation live in pure TypeScript modules inside `shared/src/` with zero DOM or network dependencies.
+- **Bots obey human rules:** Bot controllers live under `server/src/bots/` (`computeBotInput`) and submit standard `PlayerInput` objects through `BlackoutRoom.handlePlayerInput` — the exact same input gateway used by human WebSocket clients. Bots must never mutate room state directly.
+- **Single-service deployment & health endpoint:** Express serves the compiled `client/dist/` bundle on the same origin as Colyseus WebSockets and exposes `GET /health` returning HTTP `200` with JSON status (`ok`, `game`, `uptimeSec`, `activeRooms`).
 
 ## Commands
 
 Run all commands from the repository root:
 
-| Command                        | Purpose                                                                   |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `npm run setup:hooks`          | Configure git to use `.githooks/` (`git config core.hooksPath .githooks`) |
-| `npm run dev`                  | Start the local development servers (server + client once scaffolded)     |
-| `npm run test`                 | Run all Vitest unit tests (`vitest run`)                                  |
-| `npm run test:watch`           | Run Vitest in watch mode while developing                                 |
-| `npm run lint`                 | Run ESLint across the repository                                          |
-| `npm run format`               | Auto-format files with Prettier                                           |
-| `npm run format:check`         | Check Prettier formatting without modifying files                         |
-| `npm run typecheck`            | Run TypeScript strict type checking (`tsc --noEmit`)                      |
-| `npm run check`                | **One-command full gate:** `format:check` + `lint` + `typecheck` + `test` |
-| `npm run evals`                | Run every `evals/*/check.mjs` task evaluator and print pass/fail summary  |
-| `npm audit --audit-level=high` | Run local dependency vulnerability audit                                  |
+| Command                        | Purpose                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------- |
+| `npm run setup:hooks`          | Configure git to use `.githooks/` (`git config core.hooksPath .githooks`)             |
+| `npm run dev`                  | Build `shared/` and start `server/` (port 3000) + Vite `client/` (port 5173) together |
+| `npm run build:shared`         | Compile `@blackout-crew/shared` TypeScript declarations and JS output                 |
+| `npm run build`                | Build all workspaces (`shared`, `server`, `client`) in dependency order               |
+| `npm run test`                 | Build `shared/` and run all Vitest unit and integration tests (`vitest run`)          |
+| `npm run test:watch`           | Run Vitest in watch mode while developing                                             |
+| `npm run lint`                 | Run ESLint across the repository                                                      |
+| `npm run format`               | Auto-format files with Prettier                                                       |
+| `npm run format:check`         | Check Prettier formatting without modifying files                                     |
+| `npm run typecheck`            | Build `shared/` and run TypeScript strict type checking (`tsc --noEmit`)              |
+| `npm run check`                | **One-command full gate:** `format:check` + `lint` + `build` + `typecheck` + `test`   |
+| `npm run evals`                | Run every `evals/*/check.mjs` task evaluator and print pass/fail summary              |
+| `npm audit --audit-level=high` | Run local dependency vulnerability audit                                              |
 
 ## Workflow
 
@@ -135,7 +153,7 @@ An issue is ready for an agent to move to **`QA`** only when **all** of the foll
 
 - [ ] Every item in the issue's `"Done when"` checklist is satisfied.
 - [ ] New or modified logic has automated Vitest tests covering happy paths and edge cases.
-- [ ] `npm run check` passes locally with zero errors or warnings (`format:check`, `lint`, `typecheck`, `test`).
+- [ ] `npm run check` passes locally with zero errors or warnings (`format:check`, `lint`, `build`, `typecheck`, `test`).
 - [ ] All commits follow Conventional Commits, include `Refs #<N>`, and include `Co-Authored-By:`.
 - [ ] Branch matches `<type>/<issue-number>-<short-description>`.
 - [ ] Pull request fills `.github/pull_request_template.md`, contains `Closes #<N>`, and passes all CI, Guardrails, and Security workflows.
@@ -148,10 +166,11 @@ An issue reaches **`Done`** only after a **human** inspects the PR, moves the is
 - **Test runner:** Vitest (`npm run test` / `npm run test:watch`).
 - **Location:**
   - Harness & script tests: `tests/*.test.ts`
-  - Pure game rule tests (when implemented): `shared/**/*.test.ts` (minimum 3 dedicated rule test files: e.g., grid/wiring rules, lighting/shadow rules, win/lose & round lifecycle)
-  - Server & bot tests (when implemented): `server/**/*.test.ts` (verify bots use the exact same input pipeline as humans and never mutate state directly)
+  - Pure game rule tests: `shared/src/*.test.ts` (movement, fuses, substations, dual-breakers, lighting, shadows, battery, pings, round lifecycle, storm director, simulation)
+  - Server & bot tests: `server/src/**/*.test.ts` (health/HTTP, room registry, rate limiter, bot policies, bot rule-parity spy, full-round cooperative bot soak, live room lifecycle & reconnection)
+  - Client module tests: `client/src/**/*.test.ts` (invite URLs, reconnect storage, camera, interpolation, input controller, HUD, lobby, endgame, controls overlay, hints, SFX)
 - **Rules for writing tests:**
-  - Tests must be deterministic (inject clocks/RNG seeds; no flaky `setTimeout` sleeps).
+  - Tests must be deterministic (inject clocks/RNG seeds; no flaky arbitrary sleeps).
   - Never stub out the core logic under test just to make a test pass.
   - Every bug fix must include a regression test that fails before the fix and passes after.
 - **Agent evals (`evals/`):**
