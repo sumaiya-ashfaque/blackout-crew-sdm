@@ -1,5 +1,7 @@
 # Blackout Crew
 
+> **Play live:** https://blackout-crew.onrender.com (Health check: https://blackout-crew.onrender.com/health)
+
 **Blackout Crew** is a 2–4 player real-time cooperative browser game. A crew of city utility specialists navigates a storm-blacked-out downtown district to restore **5 substations** before the shared city backup battery drains to 0%, while holding back shadow anomalies with directional floodlights.
 
 ## How to play
