@@ -92,6 +92,9 @@ export function renderHudHtml(data: HudRenderData): string {
         <button id="btn-hud-help" class="hud-btn" title="Toggle Controls & Roles guide (H)">
           ? Help
         </button>
+        <button id="btn-hud-leave" class="hud-btn hud-btn-danger" title="Leave match and return to main menu">
+          ✕ Leave
+        </button>
       </div>
     </div>
 

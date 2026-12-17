@@ -39,5 +39,6 @@ describe("mission HUD formatting and markup", () => {
     expect(html).toContain("YOU: ELECTRICIAN");
     expect(html).toContain("CARRYING FUSE");
     expect(html).toContain("hud-controls-corner");
+    expect(html).toContain("btn-hud-leave");
   });
 });
