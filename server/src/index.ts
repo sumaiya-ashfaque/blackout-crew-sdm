@@ -1,25 +1,19 @@
 import { createBlackoutServer } from "./app.js";
+import { loadServerConfig } from "./config.js";
+import { createGracefulShutdownHandler } from "./shutdown.js";
 
-const rawPort = process.env.PORT ?? "3000";
-const port = Number(rawPort);
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
+const config = loadServerConfig();
+const { gameServer } = createBlackoutServer({ config });
 
-const host = process.env.HOST ?? "0.0.0.0";
-const { gameServer } = createBlackoutServer();
+await gameServer.listen(config.port, config.host);
+console.log(
+  `Blackout Crew server (${config.nodeEnv}) listening on http://${config.host}:${config.port}`,
+);
 
-await gameServer.listen(port, host);
-console.log(`Blackout Crew server listening on http://${host}:${port}`);
-
-const shutdown = async () => {
-  await gameServer.gracefullyShutdown(false);
-  process.exit(0);
-};
-
+const shutdown = createGracefulShutdownHandler(gameServer);
 process.on("SIGINT", () => {
-  void shutdown();
+  void shutdown("SIGINT");
 });
 process.on("SIGTERM", () => {
-  void shutdown();
+  void shutdown("SIGTERM");
 });
