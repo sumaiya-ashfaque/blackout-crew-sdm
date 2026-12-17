@@ -3,7 +3,7 @@ services:
     name: blackout-crew
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm --workspace=@blackout-crew/server run start
     healthCheckPath: /health
     envVars:
