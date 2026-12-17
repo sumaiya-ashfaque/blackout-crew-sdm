@@ -32,3 +32,6 @@ jobs:
 
       - name: Run one-command quality gate
         run: npm run check
+
+      - name: Verify compiled production server and /health smoke test
+        run: node scripts/verify-prod.mjs
