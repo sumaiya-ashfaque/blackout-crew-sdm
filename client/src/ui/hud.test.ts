@@ -24,6 +24,8 @@ describe("mission HUD formatting and markup", () => {
       muted: false,
       reconnecting: true,
       copiedRoom: false,
+      localRole: "electrician",
+      carryingFuse: true,
     });
 
     expect(html).toContain("22%");
@@ -34,5 +36,8 @@ describe("mission HUD formatting and markup", () => {
     expect(html).toContain("STORM SURGE ACTIVE (7s)");
     expect(html).toContain("reconnecting to your crew");
     expect(html).toContain("Aim Floodlight to freeze shadows");
+    expect(html).toContain("YOU: ELECTRICIAN");
+    expect(html).toContain("CARRYING FUSE");
+    expect(html).toContain("hud-controls-corner");
   });
 });
