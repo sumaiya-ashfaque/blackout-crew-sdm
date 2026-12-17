@@ -548,6 +548,13 @@ kbd {
   gap: 10px;
 }
 
+.hud-status-slot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
 .hud-label {
   font-size: 0.7rem;
   font-weight: 700;

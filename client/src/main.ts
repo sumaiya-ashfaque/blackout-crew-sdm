@@ -41,7 +41,7 @@ import "./styles/main.css";
 import { renderControlsOverlayHtml } from "./ui/controlsOverlay.js";
 import { renderEndgameHtml } from "./ui/endgame.js";
 import { computeObjectiveHint } from "./ui/hints.js";
-import { renderHudHtml } from "./ui/hud.js";
+import { renderHudActionsHtml, renderHudBannersHtml, renderHudStatusHtml } from "./ui/hud.js";
 import { renderLandingHtml, renderRoomLobbyHtml, type LobbyPlayerView } from "./ui/lobby.js";
 
 interface SyncedBreaker {
@@ -134,7 +134,15 @@ class BlackoutCrewApp {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private hudRoot: HTMLDivElement | null = null;
+  private hudStatusRoot: HTMLDivElement | null = null;
+  private hudActionsRoot: HTMLDivElement | null = null;
+  private hudBannersRoot: HTMLDivElement | null = null;
+  private hudHintRoot: HTMLDivElement | null = null;
   private overlayRoot: HTMLDivElement | null = null;
+  private lastHudStatusHtml = "";
+  private lastHudActionsHtml = "";
+  private lastHudBannersHtml = "";
+  private lastHudHintText = "";
   private camera: CameraState = computeCameraState(800, 520, 1280, 720);
 
   private rafId: number | null = null;
@@ -299,6 +307,7 @@ class BlackoutCrewApp {
     });
 
     room.onLeave((code) => {
+      if (this.room !== room) return;
       const intentional = code === 4000 || code === 1000;
       this.stopLoops();
       this.room = null;
@@ -349,10 +358,20 @@ class BlackoutCrewApp {
     url.searchParams.delete("room");
     window.history.replaceState({}, "", url.toString());
     this.stopLoops();
-    if (this.room) {
-      void this.room.leave(true);
-      this.room = null;
+    const oldRoom = this.room;
+    this.room = null;
+    if (oldRoom) {
+      void oldRoom.leave(true);
     }
+    this.hudRoot = null;
+    this.hudStatusRoot = null;
+    this.hudActionsRoot = null;
+    this.hudBannersRoot = null;
+    this.hudHintRoot = null;
+    this.lastHudStatusHtml = "";
+    this.lastHudActionsHtml = "";
+    this.lastHudBannersHtml = "";
+    this.lastHudHintText = "";
     this.lastPhase = "";
     this.showHelp = false;
     this.renderScreen();
@@ -480,14 +499,67 @@ class BlackoutCrewApp {
     this.root.innerHTML = `
       <div class="game-stage">
         <canvas id="game-canvas"></canvas>
-        <div class="hud-layer" id="hud-root"></div>
+        <div class="hud-layer" id="hud-root">
+          <div class="hud-top">
+            <div class="hud-status-slot" id="hud-status-root"></div>
+            <div class="hud-group actions-group" id="hud-actions-root"></div>
+          </div>
+          <div id="hud-banners-root"></div>
+          <div class="hud-controls-corner">
+            <span><kbd>WASD</kbd> Move</span>
+            <span><kbd>Mouse</kbd> Aim</span>
+            <span><kbd>E</kbd> Interact</span>
+            <span><kbd>Q</kbd> Ping</span>
+            <span><kbd>H</kbd> Help</span>
+          </div>
+          <div class="hud-bottom">
+            <div class="hint-pill" id="hud-hint-root"></div>
+          </div>
+        </div>
         <div id="overlay-root"></div>
       </div>
     `;
     this.canvas = this.root.querySelector<HTMLCanvasElement>("#game-canvas");
     this.ctx = this.canvas?.getContext("2d") ?? null;
     this.hudRoot = this.root.querySelector<HTMLDivElement>("#hud-root");
+    this.hudStatusRoot = this.root.querySelector<HTMLDivElement>("#hud-status-root");
+    this.hudActionsRoot = this.root.querySelector<HTMLDivElement>("#hud-actions-root");
+    this.hudBannersRoot = this.root.querySelector<HTMLDivElement>("#hud-banners-root");
+    this.hudHintRoot = this.root.querySelector<HTMLDivElement>("#hud-hint-root");
     this.overlayRoot = this.root.querySelector<HTMLDivElement>("#overlay-root");
+    this.lastHudStatusHtml = "";
+    this.lastHudActionsHtml = "";
+    this.lastHudBannersHtml = "";
+    this.lastHudHintText = "";
+
+    this.hudActionsRoot?.addEventListener("click", (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("button");
+      if (!btn) return;
+      e.stopPropagation();
+
+      if (btn.id === "btn-hud-copy") {
+        const code = this.room?.state?.roomCode;
+        if (!code) return;
+        void copyTextToClipboard(createShareableInviteLink(code)).then(() => {
+          this.copiedLink = true;
+          this.renderHud();
+          window.setTimeout(() => {
+            this.copiedLink = false;
+            this.renderHud();
+          }, 2000);
+        });
+      } else if (btn.id === "btn-hud-ping") {
+        this.input.triggerPing("need_light");
+      } else if (btn.id === "btn-hud-mute") {
+        this.sfx.toggleMute();
+        this.renderHud();
+      } else if (btn.id === "btn-hud-help") {
+        this.showHelp = !this.showHelp;
+        this.renderOverlays();
+      } else if (btn.id === "btn-hud-leave") {
+        this.leaveRoom();
+      }
+    });
 
     this.resizeCanvas();
     this.input.attach(window);
@@ -769,43 +841,42 @@ class BlackoutCrewApp {
       stormWarningSec: st.storm.warningSec,
     });
 
-    this.hudRoot.innerHTML = renderHudHtml({
-      roomCode: st.roomCode,
+    const nextStatusHtml = renderHudStatusHtml({
       batteryPct: st.batteryPct,
       elapsedSec: st.elapsedSec,
       substations: subs,
-      stormWarningSec: st.storm.warningSec,
-      stormActiveSec: st.storm.activeSec,
-      hint,
-      muted: this.sfx.isMuted(),
-      reconnecting: this.reconnecting,
-      copiedRoom: this.copiedLink,
       localRole,
       carryingFuse,
     });
+    if (this.hudStatusRoot && nextStatusHtml !== this.lastHudStatusHtml) {
+      this.lastHudStatusHtml = nextStatusHtml;
+      this.hudStatusRoot.innerHTML = nextStatusHtml;
+    }
 
-    this.hudRoot.querySelector("#btn-hud-copy")?.addEventListener("click", async () => {
-      await copyTextToClipboard(createShareableInviteLink(st.roomCode));
-      this.copiedLink = true;
-      this.renderHud();
-      window.setTimeout(() => {
-        this.copiedLink = false;
-      }, 2000);
+    const nextActionsHtml = renderHudActionsHtml({
+      roomCode: st.roomCode,
+      copiedRoom: this.copiedLink,
+      muted: this.sfx.isMuted(),
     });
-    this.hudRoot.querySelector("#btn-hud-ping")?.addEventListener("click", () => {
-      this.input.triggerPing("need_light");
+    if (this.hudActionsRoot && nextActionsHtml !== this.lastHudActionsHtml) {
+      this.lastHudActionsHtml = nextActionsHtml;
+      this.hudActionsRoot.innerHTML = nextActionsHtml;
+    }
+
+    const nextBannersHtml = renderHudBannersHtml({
+      stormWarningSec: st.storm.warningSec,
+      stormActiveSec: st.storm.activeSec,
+      reconnecting: this.reconnecting,
     });
-    this.hudRoot.querySelector("#btn-hud-mute")?.addEventListener("click", () => {
-      this.sfx.toggleMute();
-      this.renderHud();
-    });
-    this.hudRoot.querySelector("#btn-hud-help")?.addEventListener("click", () => {
-      this.showHelp = !this.showHelp;
-      this.renderOverlays();
-    });
-    this.hudRoot.querySelector("#btn-hud-leave")?.addEventListener("click", () => {
-      this.leaveRoom();
-    });
+    if (this.hudBannersRoot && nextBannersHtml !== this.lastHudBannersHtml) {
+      this.lastHudBannersHtml = nextBannersHtml;
+      this.hudBannersRoot.innerHTML = nextBannersHtml;
+    }
+
+    if (this.hudHintRoot && hint !== this.lastHudHintText) {
+      this.lastHudHintText = hint;
+      this.hudHintRoot.textContent = hint;
+    }
   }
 
   private renderOverlays(): void {

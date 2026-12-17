@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMissionTime, renderHudHtml } from "./hud.js";
+import { formatMissionTime, renderHudActionsHtml, renderHudHtml } from "./hud.js";
 
 describe("mission HUD formatting and markup", () => {
   it("formats elapsed mission seconds as MM:SS and clamps negative values", () => {
@@ -40,5 +40,13 @@ describe("mission HUD formatting and markup", () => {
     expect(html).toContain("CARRYING FUSE");
     expect(html).toContain("hud-controls-corner");
     expect(html).toContain("btn-hud-leave");
+  });
+
+  it("keeps action button markup stable across timer and battery updates so clicks are never dropped", () => {
+    const actionsA = renderHudActionsHtml({ roomCode: "AB34CD", copiedRoom: false, muted: false });
+    const actionsB = renderHudActionsHtml({ roomCode: "AB34CD", copiedRoom: false, muted: false });
+    expect(actionsA).toBe(actionsB);
+    expect(actionsA).toContain('id="btn-hud-leave"');
+    expect(actionsA).toContain('type="button"');
   });
 });
