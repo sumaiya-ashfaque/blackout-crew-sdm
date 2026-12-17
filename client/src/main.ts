@@ -803,6 +803,9 @@ class BlackoutCrewApp {
       this.showHelp = !this.showHelp;
       this.renderOverlays();
     });
+    this.hudRoot.querySelector("#btn-hud-leave")?.addEventListener("click", () => {
+      this.leaveRoom();
+    });
   }
 
   private renderOverlays(): void {

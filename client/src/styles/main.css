@@ -627,6 +627,17 @@ kbd {
   border-color: var(--accent-cyan);
 }
 
+.hud-btn-danger {
+  border-color: rgba(244, 63, 94, 0.42);
+  color: #fda4af;
+}
+
+.hud-btn-danger:hover {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: var(--accent-rose);
+  color: #ffffff;
+}
+
 .storm-banner,
 .reconnect-banner {
   position: absolute;
