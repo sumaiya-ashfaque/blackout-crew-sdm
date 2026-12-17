@@ -1,3 +1,5 @@
+import { ROLE_SPECS, type Role } from "@blackout-crew/shared";
+
 export interface HudSubstationPip {
   id: string;
   name: string;
@@ -16,6 +18,8 @@ export interface HudRenderData {
   muted: boolean;
   reconnecting: boolean;
   copiedRoom: boolean;
+  localRole?: Role;
+  carryingFuse?: boolean;
 }
 
 export function formatMissionTime(elapsedSec: number): string {
@@ -41,6 +45,11 @@ export function renderHudHtml(data: HudRenderData): string {
     ? `<div class="reconnect-banner">Connection interrupted — reconnecting to your crew...</div>`
     : "";
 
+  const roleBadge = data.localRole
+    ? `<span class="hud-role-pill role-${data.localRole}">YOU: ${ROLE_SPECS[data.localRole].label.toUpperCase()}</span>`
+    : "";
+  const fuseBadge = data.carryingFuse ? `<span class="hud-fuse-pill">⚡ CARRYING FUSE</span>` : "";
+
   return `
     <div class="hud-top">
       <div class="hud-group battery-group">
@@ -49,6 +58,8 @@ export function renderHudHtml(data: HudRenderData): string {
           <div class="battery-fill ${batteryClass}" style="width:${pct}%"></div>
         </div>
         <strong class="battery-val ${batteryClass}">${pct}%</strong>
+        ${roleBadge}
+        ${fuseBadge}
       </div>
 
       <div class="hud-group subs-group">
@@ -86,6 +97,14 @@ export function renderHudHtml(data: HudRenderData): string {
 
     ${stormBanner}
     ${reconnectBanner}
+
+    <div class="hud-controls-corner">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Mouse</kbd> Aim</span>
+      <span><kbd>E</kbd> Interact</span>
+      <span><kbd>Q</kbd> Ping</span>
+      <span><kbd>H</kbd> Help</span>
+    </div>
 
     <div class="hud-bottom">
       <div class="hint-pill">${data.hint}</div>

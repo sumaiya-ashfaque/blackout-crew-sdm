@@ -26,9 +26,14 @@ import {
   drawWorldPings,
   type OffscreenTarget,
 } from "./render/indicatorRenderer.js";
+import {
+  computeNearbyInteractPrompt,
+  drawInteractPrompt,
+} from "./render/interactPromptRenderer.js";
 import { EntityInterpolator } from "./render/interpolator.js";
 import { DynamicLightingRenderer } from "./render/lightingRenderer.js";
 import { drawDistrictMap, drawStormRain } from "./render/mapRenderer.js";
+import { drawTacticalMinimap } from "./render/minimapRenderer.js";
 import { drawPlayers, type RenderPlayerView } from "./render/playerRenderer.js";
 import { drawShadows, type RenderShadowView } from "./render/shadowRenderer.js";
 import { drawStandardSubstations } from "./render/substationRenderer.js";
@@ -683,6 +688,14 @@ class BlackoutCrewApp {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawStormRain(ctx, viewW, viewH, timeSec, state.storm.activeSec > 0);
 
+    const localRenderPlayer = players.find((p) => p.id === this.room?.sessionId) ?? null;
+    const nearbyPrompt = computeNearbyInteractPrompt(
+      localRenderPlayer,
+      substations,
+      DOWNTOWN_DISTRICT,
+    );
+    drawInteractPrompt(ctx, this.camera, nearbyPrompt, timeSec);
+
     const offscreenTargets: OffscreenTarget[] = [];
     for (const sub of substations) {
       if (sub.status === "restored") continue;
@@ -708,6 +721,17 @@ class BlackoutCrewApp {
       });
     }
     drawOffscreenIndicators(ctx, viewW, viewH, this.camera, offscreenTargets);
+    drawTacticalMinimap(
+      ctx,
+      viewW,
+      viewH,
+      DOWNTOWN_DISTRICT,
+      players,
+      this.room?.sessionId ?? null,
+      substations,
+      pings,
+      timeSec,
+    );
     ctx.restore();
   }
 
@@ -756,6 +780,8 @@ class BlackoutCrewApp {
       muted: this.sfx.isMuted(),
       reconnecting: this.reconnecting,
       copiedRoom: this.copiedLink,
+      localRole,
+      carryingFuse,
     });
 
     this.hudRoot.querySelector("#btn-hud-copy")?.addEventListener("click", async () => {

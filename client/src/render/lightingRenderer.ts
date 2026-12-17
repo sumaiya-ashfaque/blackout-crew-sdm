@@ -91,7 +91,7 @@ export class DynamicLightingRenderer {
     mCtx.save();
     mCtx.globalCompositeOperation = "source-over";
     mCtx.clearRect(0, 0, w, h);
-    mCtx.fillStyle = surgeActive ? "rgba(4, 6, 18, 0.84)" : "rgba(5, 10, 22, 0.76)";
+    mCtx.fillStyle = surgeActive ? "rgba(4, 6, 18, 0.74)" : "rgba(5, 10, 22, 0.64)";
     mCtx.fillRect(0, 0, w, h);
 
     // Transform mask into world space matching camera
@@ -118,16 +118,16 @@ export class DynamicLightingRenderer {
     // Restored substations permanently illuminate their neighborhood
     for (const sub of substations) {
       if (sub.status === "restored") {
-        punchCircle(sub.x, sub.y, 260, 0.96);
+        punchCircle(sub.x, sub.y, 275, 0.96);
       } else {
-        punchCircle(sub.x, sub.y, 92, 0.5);
+        punchCircle(sub.x, sub.y, 118, 0.58);
       }
     }
 
     // Player personal visibility halo + directional light cones
     for (const p of players) {
       if (!p.connected) continue;
-      punchCircle(p.x, p.y, 82, 0.85);
+      punchCircle(p.x, p.y, 112, 0.9);
       if (p.stunTimerSec > 0) continue;
 
       const spec = getRoleSpec(p.role);

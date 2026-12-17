@@ -832,15 +832,121 @@ kbd {
   line-height: 1.4;
 }
 
+.how-to-join-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.join-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 10px;
+  padding: 10px 11px;
+}
+
+.step-num {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-cyan);
+  color: #0b1120;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.join-step strong {
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 2px;
+}
+
+.join-step span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.onboarding-callout {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  color: #e0f2fe;
+  margin-bottom: 14px;
+  line-height: 1.45;
+}
+
+.hud-role-pill,
+.hud-fuse-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.hud-role-pill.role-floodlight {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+.hud-role-pill.role-electrician {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+.hud-role-pill.role-relay {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.48);
+  color: #e9d5ff;
+}
+
+.hud-fuse-pill {
+  background: rgba(250, 204, 21, 0.24);
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.hud-controls-corner {
+  position: absolute;
+  left: 14px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(7, 12, 24, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
 @media (max-width: 780px) {
   .action-grid,
   .lobby-columns,
   .quick-roles,
+  .how-to-join-steps,
   .help-grid,
   .help-roles {
     grid-template-columns: 1fr;
   }
   .debrief-stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .hud-controls-corner {
+    display: none;
   }
 }

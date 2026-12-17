@@ -77,6 +77,30 @@ export function renderLandingHtml(data: LobbyRenderData): string {
         ${data.errorMessage ? `<div class="alert alert-error">${esc(data.errorMessage)}</div>` : ""}
         ${data.statusMessage ? `<div class="alert alert-info">${esc(data.statusMessage)}</div>` : ""}
 
+        <div class="how-to-join-steps">
+          <div class="join-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Create a Room</strong>
+              <span>Host clicks <em>Create New Room</em> to open a lobby</span>
+            </div>
+          </div>
+          <div class="join-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Invite Player 2 (or Add Bots)</strong>
+              <span>Send the 1-click Invite Link / 6-char Code, or click <em>+ Add Bot</em></span>
+            </div>
+          </div>
+          <div class="join-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Restore 5 Substations</strong>
+              <span>Freeze shadows with Floodlight, install fuses &amp; sync 2P Breakers</span>
+            </div>
+          </div>
+        </div>
+
         <div class="form-row">
           <label for="player-name-input">Your Callsign</label>
           <input
@@ -157,6 +181,14 @@ export function renderRoomLobbyHtml(data: LobbyRenderData): string {
         </header>
 
         ${data.errorMessage ? `<div class="alert alert-error">${esc(data.errorMessage)}</div>` : ""}
+
+        ${
+          data.players.length < MIN_PLAYERS
+            ? `<div class="onboarding-callout">
+                <strong>Ready for Player 2?</strong> Click <strong>🔗 Copy Invite Link</strong> above and send it to a friend (or open it in a 2nd browser tab) — or click <strong>+ Add Bot</strong> below to play solo with AI crewmates!
+              </div>`
+            : ""
+        }
 
         <div class="lobby-columns">
           <div class="lobby-col">
